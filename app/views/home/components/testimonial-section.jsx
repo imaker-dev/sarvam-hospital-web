@@ -2,32 +2,32 @@
 
 import { useRef, useState } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
-import { A11y, EffectFade, Keyboard } from "swiper/modules";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Quote, Star } from "lucide-react";
+import { A11y, Autoplay, Keyboard } from "swiper/modules";
+import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  BadgeCheck,
+  Quote,
+  Star,
+} from "lucide-react";
 import PageWrapper from "../../layouts/page-wrapper";
 import SectionHeader from "../../layouts/section-header";
 
 import "swiper/css";
-import "swiper/css/effect-fade";
 import { GOOGLE_REVIEWS_URL } from "@/app/const";
 
 /* ------------------------------------------------------------------ */
 /* Centralized content. Pass `content` to override any key.            */
-/* `avatar` / `src` are optional; initials are shown without them.     */
 /* ------------------------------------------------------------------ */
 const DEFAULT_CONTENT = {
   badge: "Testimonials",
-  title: "Heartfelt reviews from our loving families",
-  highlight: "our loving families",
+  title: "Families trust us, and it shows in 4.9 stars",
+  highlight: "4.9 stars",
   stats: {
-    value: "10K+",
-    label: "Happy families",
-    caption: "Real stories. Real care. Real families.",
-    avatars: [
-      { name: "Aarti Shah", src: "" },
-      { name: "Meera Patel", src: "" },
-      { name: "Rohan Desai", src: "" },
-    ],
+    rating: 4.9,
+    count: "950+",
+    source: "Google reviews and counting",
   },
   reviews: [
     {
@@ -70,6 +70,30 @@ const focusRing =
 
 const pad = (n) => String(n).padStart(2, "0");
 
+/* Stars with fractional fill (4.9 => last star 90% filled) */
+function Stars({ value, size = "h-5 w-5" }) {
+  const row = (cls) =>
+    Array.from({ length: 5 }).map((_, i) => (
+      <Star key={i} className={`${size} shrink-0 ${cls}`} aria-hidden />
+    ));
+
+  return (
+    <div
+      role="img"
+      aria-label={`Rated ${value} out of 5`}
+      className="relative inline-flex"
+    >
+      <div className="flex gap-1">{row("fill-white/20 text-white/20")}</div>
+      <div
+        className="absolute inset-y-0 left-0 flex gap-1 overflow-hidden"
+        style={{ width: `${(value / 5) * 100}%` }}
+      >
+        {row("fill-primary-500 text-primary-500")}
+      </div>
+    </div>
+  );
+}
+
 function Avatar({ src, name, className = "" }) {
   const initial = name.trim().charAt(0).toUpperCase();
   return src ? (
@@ -95,7 +119,7 @@ export default function TestimonialSection({ content }) {
   const swiperRef = useRef(null);
   const [active, setActive] = useState(0);
 
-  const navBtn = `grid h-11 w-11 place-items-center rounded-full bg-primary-500 text-white hover:bg-secondary-500 ${focusRing}`;
+  const navBtn = `grid h-11 w-11 place-items-center rounded-full bg-primary-500 text-white transition-colors hover:bg-white hover:text-secondary-500 ${focusRing}`;
 
   return (
     <PageWrapper
@@ -116,52 +140,51 @@ export default function TestimonialSection({ content }) {
 
         <div aria-hidden className="mb-8 h-px w-full bg-white/15 lg:mb-10" />
 
-        <div className="mt-8">
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-4">
-            <ul className="flex -space-x-3">
-              {c.stats.avatars.map((a) => (
-                <li key={a.name}>
-                  <Avatar
-                    src={a.src}
-                    name={a.name}
-                    className="h-12 w-12 ring-2 ring-secondary-500"
-                  />
-                </li>
-              ))}
-            </ul>
-
-            <div>
-              <p className="text-lg font-semibold text-white">
-                {c.stats.value} {c.stats.label}
-              </p>
-              <p className="mt-0.5 text-sm text-white/70">{c.stats.caption}</p>
-            </div>
+        {/* Rating hero (compact) */}
+        <div className="flex items-center gap-5">
+          <p className="text-5xl font-bold leading-none tracking-tight text-white sm:text-6xl">
+            {c.stats.rating.toFixed(1)}
+          </p>
+          <div aria-hidden className="h-12 w-px bg-white/15" />
+          <div>
+            <Stars value={c.stats.rating} size="h-5 w-5" />
+            <p className="mt-1.5 text-sm text-white/75">
+              Based on{" "}
+              <span className="font-semibold text-white">{c.stats.count}</span>{" "}
+              {c.stats.source}
+            </p>
           </div>
-
-          <a
-            href={GOOGLE_REVIEWS_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-primary-400 transition-colors hover:text-white"
-          >
-            Read our Google Reviews
-            <ArrowUpRight className="h-4 w-4" />
-          </a>
         </div>
+
+        <a
+          href={GOOGLE_REVIEWS_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={`mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-primary-400 transition-colors hover:text-white ${focusRing}`}
+        >
+          Read all {c.stats.count} reviews on Google
+          <ArrowUpRight className="h-4 w-4" aria-hidden />
+        </a>
       </div>
 
-      {/* ---------- Slider card ---------- */}
-      <div className="min-w-0 rounded-3xl bg-white/10 p-6 ring-1 ring-white/10 sm:p-9">
-        {/* Fade slider. No autoHeight: Swiper keeps the wrapper as tall as the
-            longest review, so the card never changes height between slides. */}
+      {/* ---------- Slider ---------- */}
+      <div className="min-w-0">
+        {/* Peek slider: the next review shows dimmed on the right.
+            No autoHeight, so Swiper keeps every slide as tall as the longest. */}
         <Swiper
-          modules={[A11y, EffectFade, Keyboard]}
-          effect="fade"
-          fadeEffect={{ crossFade: true }}
-          speed={500}
+          modules={[A11y, Autoplay, Keyboard]}
+          slidesPerView={1.12}
+          spaceBetween={16}
+          speed={600}
           rewind
           grabCursor
+          autoplay={{
+            delay: 5500,
+            pauseOnMouseEnter: true,
+            disableOnInteraction: false,
+          }}
           keyboard={{ enabled: true }}
+          breakpoints={{ 640: { slidesPerView: 1.15, spaceBetween: 20 } }}
           a11y={{
             prevSlideMessage: "Previous review",
             nextSlideMessage: "Next review",
@@ -170,24 +193,16 @@ export default function TestimonialSection({ content }) {
           onSwiper={(s) => (swiperRef.current = s)}
           onSlideChange={(s) => setActive(s.realIndex)}
           aria-label="Family reviews"
+          className="!overflow-hidden"
         >
           {c.reviews.map((r) => (
-            <SwiperSlide key={r.name} className="!h-auto">
-              <div className="flex h-full flex-col">
+            <SwiperSlide
+              key={r.name}
+              className="!h-auto transition-opacity duration-500 [&:not(.swiper-slide-active)]:opacity-40"
+            >
+              <figure className="flex h-full min-h-[19rem] flex-col rounded-3xl bg-white/10 p-6 ring-1 ring-white/10 sm:p-9">
                 <div className="flex items-start justify-between gap-4">
-                  <div
-                    className="flex gap-1"
-                    role="img"
-                    aria-label={`Rated ${r.rating} out of 5`}
-                  >
-                    {Array.from({ length: 5 }).map((_, s) => (
-                      <Star
-                        key={s}
-                        className={`h-[18px] w-[18px] ${s < r.rating ? "fill-primary-500 text-primary-500" : "text-white/25"}`}
-                        aria-hidden
-                      />
-                    ))}
-                  </div>
+                  <Stars value={r.rating} size="h-[18px] w-[18px]" />
                   <Quote
                     className="h-9 w-9 shrink-0 fill-white/10 text-white/10"
                     aria-hidden
@@ -198,7 +213,7 @@ export default function TestimonialSection({ content }) {
                   {r.quote}
                 </blockquote>
 
-                <div className="mt-auto flex items-center gap-3.5 pt-8">
+                <figcaption className="mt-auto flex items-center gap-3.5 pt-8">
                   <Avatar
                     src={r.avatar}
                     name={r.name}
@@ -210,20 +225,38 @@ export default function TestimonialSection({ content }) {
                     </p>
                     <p className="truncate text-sm text-white/70">{r.role}</p>
                   </div>
-                </div>
-              </div>
+
+                  <span className="ml-auto hidden shrink-0 items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium text-white/80 sm:inline-flex">
+                    <BadgeCheck
+                      className="h-3.5 w-3.5 text-primary-400"
+                      aria-hidden
+                    />
+                    Google review
+                  </span>
+                </figcaption>
+              </figure>
             </SwiperSlide>
           ))}
         </Swiper>
 
-        {/* Footer: counter on the left, arrows on the right */}
-        <div className="mt-7 flex items-center justify-between border-t border-white/10 pt-5">
+        {/* Footer: counter, progress bar, arrows */}
+        <div className="mt-6 flex items-center gap-5">
           <p
             className="text-sm font-medium tabular-nums text-white/60"
             aria-hidden
           >
             <span className="text-white">{pad(active + 1)}</span> / {pad(total)}
           </p>
+
+          <div
+            aria-hidden
+            className="h-0.5 flex-1 overflow-hidden rounded-full bg-white/15"
+          >
+            <div
+              className="h-full rounded-full bg-primary-500 transition-[width] duration-500"
+              style={{ width: `${((active + 1) / total) * 100}%` }}
+            />
+          </div>
 
           <div className="flex gap-2.5">
             <button

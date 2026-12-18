@@ -18,7 +18,7 @@ const DEFAULT_CONTENT = {
   description:
     "A hospital built around the health of women and children, with specialist doctors, modern facilities and round-the-clock emergency care under one roof.",
   primaryCta: { label: "Book a Visit", href: APPOINTMENT_URL },
-  secondaryCta: { label: "Explore Clinic", href: "#tour" },
+  secondaryCta: { label: "Explore Clinic", href: "/gallery" },
   stats: [
     { value: "16", suffix: "+", label: "Years" },
     { value: "24/7", suffix: "", label: "Support" },

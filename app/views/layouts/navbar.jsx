@@ -243,6 +243,12 @@ function DesktopNav({ activeHref }) {
               {item.href ? (
                 <Link href={item.href} className={base}>
                   {item.label}
+                   {item.children?.length > 0 && (
+        <ChevronDown
+          className="h-4 w-4 transition-transform duration-200 group-hover:rotate-180 group-focus-within:rotate-180"
+          aria-hidden
+        />
+      )}
                 </Link>
               ) : (
                 <button type="button" className={base}>

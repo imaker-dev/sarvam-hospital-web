@@ -49,7 +49,7 @@ const DEFAULT_CONTENT = {
         { label: "About us", href: "/about" },
         { label: "Our doctors", href: "/doctors" },
         { label: "Gallery", href: "/gallery" },
-        { label: "Testimonials", href: "/testimonials" },
+        // { label: "Testimonials", href: "/testimonials" },
         { label: "FAQs", href: "/faq" },
         { label: "Contact us", href: "/contact" },
       ],
@@ -80,11 +80,11 @@ const DEFAULT_CONTENT = {
       { icon: Clock, text: "Open 24/7, every day" },
     ],
   },
-  legal: [
-    { label: "Support", href: "/support" },
-    { label: "Privacy policy", href: "/privacy-policy" },
-    { label: "Terms & conditions", href: "/terms" },
-  ],
+  // legal: [
+  //   { label: "Support", href: "/support" },
+  //   { label: "Privacy policy", href: "/privacy-policy" },
+  //   { label: "Terms & conditions", href: "/terms" },
+  // ],
 };
 
 const focusRing =
@@ -209,13 +209,13 @@ export default function Footer({ content }) {
         <PageWrapper
           as="div"
           paddingY="py-5"
-          containerClassName="flex flex-col items-center gap-3 text-center text-sm text-secondary-500/70 sm:flex-row sm:justify-between sm:text-left"
+          containerClassName="flex flex-col items-center gap-3 text-center text-sm text-secondary-500/70 sm:flex-row sm:justify-center sm:text-left"
         >
           <p>
             © {new Date().getFullYear()} {c.brand.name}. All rights reserved.
           </p>
 
-          <ul className="flex flex-wrap items-center justify-center">
+          {/* <ul className="flex flex-wrap items-center justify-center">
             {c.legal.map((l) => (
               <li
                 key={l.label}
@@ -229,7 +229,7 @@ export default function Footer({ content }) {
                 </Link>
               </li>
             ))}
-          </ul>
+          </ul> */}
         </PageWrapper>
       </div>
     </footer>
